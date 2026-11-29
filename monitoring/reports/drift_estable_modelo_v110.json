@@ -1,0 +1,72 @@
+{
+  "generado": "2026-11-29T15:56:19+00:00",
+  "lote_actual": "build/lote_estable.csv",
+  "linea_base": "data/intents_test.csv",
+  "modelo": {
+    "version": "1.1.0",
+    "data_version": "8c3bdae2f381"
+  },
+  "n_linea_base": 300,
+  "n_actual": 400,
+  "veredicto": "ESTABLE",
+  "senales": [
+    {
+      "señal": "PSI motivos predichos",
+      "linea_base": 0.0,
+      "actual": 0.05,
+      "estado": "estable"
+    },
+    {
+      "señal": "PSI longitud de mensaje",
+      "linea_base": 0.0,
+      "actual": 0.0298,
+      "estado": "estable"
+    },
+    {
+      "señal": "Tasa OOV",
+      "linea_base": 0.1519,
+      "actual": 0.1597,
+      "estado": "estable"
+    },
+    {
+      "señal": "Confianza media",
+      "linea_base": 0.4999,
+      "actual": 0.4975,
+      "estado": "estable"
+    },
+    {
+      "señal": "% confianza baja",
+      "linea_base": 0.3233,
+      "actual": 0.3275,
+      "estado": "estable"
+    },
+    {
+      "señal": "% escalamientos (fraude+queja)",
+      "linea_base": 0.23,
+      "actual": 0.245,
+      "estado": "informativo"
+    }
+  ],
+  "cambio_participacion_por_motivo": {
+    "bloqueo_tarjeta": -0.0333,
+    "tarjeta_credito": 0.0275,
+    "banca_digital": -0.0258,
+    "actualizacion_datos": 0.025,
+    "consulta_saldo": 0.0242,
+    "transferencias": -0.0183,
+    "queja_servicio": 0.0117,
+    "credito_prestamo": -0.0075,
+    "aclaracion_cargo": -0.0067,
+    "posible_fraude": 0.0033
+  },
+  "calidad_con_etiquetas": {
+    "linea_base": {
+      "accuracy": 0.7933,
+      "sensitive_recall": 0.8667
+    },
+    "actual": {
+      "accuracy": 0.76,
+      "sensitive_recall": 0.9444
+    }
+  }
+}

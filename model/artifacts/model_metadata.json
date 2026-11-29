@@ -1,7 +1,7 @@
 {
   "model_name": "acn-intent-classifier",
-  "model_version": "1.0.0",
-  "algorithm": "FeatureUnion(TF-IDF palabras 1-2 + TF-IDF caracteres 3-5) -> LogisticRegression(C=0.5, balanced)",
+  "model_version": "1.1.0",
+  "algorithm": "FeatureUnion(TF-IDF palabras 1-2 + TF-IDF caracteres 3-5) -> LogisticRegression(C=2.0, peso sensible x2.0)",
   "classes": [
     "aclaracion_cargo",
     "actualizacion_datos",
@@ -18,15 +18,15 @@
     "posible_fraude",
     "queja_servicio"
   ],
-  "trained_at": "2026-11-29T15:47:31+00:00",
+  "trained_at": "2026-11-29T15:55:57+00:00",
   "train_size": 1200,
   "test_size": 300,
   "seed": 42,
   "sklearn_version": "1.9.1",
   "python_version": "3.13.16",
-  "classifier_sha256": "56d53183a4807fafaea9de8fecaefe3a6c214867d5f9a0fa782f58fc4fda882d",
-  "confidence_threshold": 0.3,
+  "classifier_sha256": "04d8f96dafcb3491341d09d644d5a3c7263a698d4ae821d44081fec8e773d842",
+  "confidence_threshold": 0.4,
   "data_version": "8c3bdae2f381",
-  "git_commit": "52ae9db195fac9528a5f320c40107f4eb7645a03",
+  "git_commit": "81318d8dc75ebf4c6616a15f35bde6353c081953",
   "data_note": "Datos sintéticos generados por training/generate_dataset.py (NexaBank es ficticia)."
 }

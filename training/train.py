@@ -92,24 +92,42 @@ def train(params: dict) -> tuple[object, dict, dict, list[str], np.ndarray]:
     # 1) Selección de C SOLO con validación cruzada agrupada por frase núcleo (test no se usa aquí).
     cv = StratifiedGroupKFold(n_splits=params["training"]["cv_folds"], shuffle=True, random_state=seed)
     search = []
+    sens_true_train = np.isin(y_train, list(SENSITIVE_INTENTS))
     for c in params["training"]["c_grid"]:
-        res = cross_validate(build_pipeline(seed, C=c), X_train, y_train, groups=groups, cv=cv, scoring=["accuracy", "f1_macro"])
-        search.append({"C": c, "accuracy_mean": round(float(res["test_accuracy"].mean()), 4),
-                       "accuracy_std": round(float(res["test_accuracy"].std()), 4),
-                       "f1_macro_mean": round(float(res["test_f1_macro"].mean()), 4),
-                       "f1_macro_std": round(float(res["test_f1_macro"].std()), 4)})
-    best = max(search, key=lambda r: r["f1_macro_mean"])
+        for w in params["training"].get("sensitive_weight_grid", [1.0]):
+            res = cross_validate(build_pipeline(seed, C=c, sensitive_weight=w), X_train, y_train, groups=groups, cv=cv,
+                                 scoring=["accuracy", "f1_macro"])
+            oof_pred = cross_val_predict(build_pipeline(seed, C=c, sensitive_weight=w), X_train, y_train, groups=groups, cv=cv)
+            sens_pred = np.isin(oof_pred, list(SENSITIVE_INTENTS))
+            search.append({"C": c, "sensitive_weight": w,
+                           "accuracy_mean": round(float(res["test_accuracy"].mean()), 4),
+                           "accuracy_std": round(float(res["test_accuracy"].std()), 4),
+                           "f1_macro_mean": round(float(res["test_f1_macro"].mean()), 4),
+                           "f1_macro_std": round(float(res["test_f1_macro"].std()), 4),
+                           "oof_sensitive_recall": round(float((sens_pred & sens_true_train).sum() / sens_true_train.sum()), 4)})
+    # Regla de selección (solo datos de entrenamiento): F1 macro dentro de la tolerancia del mejor y,
+    # entre esas, mayor recall sensible OOF; desempate por F1 macro.
+    top_f1 = max(r["f1_macro_mean"] for r in search)
+    tol = params["training"].get("f1_tolerance", 0.0)
+    eligible = [r for r in search if r["f1_macro_mean"] >= top_f1 - tol]
+    best = max(eligible, key=lambda r: (r["oof_sensitive_recall"], r["f1_macro_mean"]))
+    sw = best["sensitive_weight"]
 
     # 1b) Umbral de confianza con predicciones out-of-fold.
     conf_cfg = params["confidence"]
     grid = [round(x, 2) for x in np.arange(conf_cfg["grid_start"], conf_cfg["grid_stop"] + 1e-9, conf_cfg["grid_step"])]
-    oof = cross_val_predict(build_pipeline(seed, C=best["C"]), X_train, y_train, groups=groups, cv=cv, method="predict_proba")
+    # (se calcula fold a fold: cross_val_predict codifica las etiquetas como enteros y eso rompe class_weight por nombre)
+    oof = np.zeros((len(X_train), len(labels)))
+    X_arr, y_arr = np.array(X_train, dtype=object), np.array(y_train)
+    for tr_idx, va_idx in cv.split(X_arr, y_arr, groups):
+        fold_model = build_pipeline(seed, C=best["C"], sensitive_weight=sw).fit(list(X_arr[tr_idx]), y_arr[tr_idx])
+        oof[va_idx] = fold_model.predict_proba(list(X_arr[va_idx]))
     oof_classes = np.array(labels)
     oof_conf, oof_ok = oof.max(axis=1), oof_classes[oof.argmax(axis=1)] == np.array(y_train)
     threshold = next((t for t in grid if oof_ok[oof_conf >= t].mean() >= conf_cfg["target_precision"]), grid[-1])
 
     # 2) Entrenamiento final y evaluación en el conjunto de prueba independiente.
-    model = build_pipeline(seed, C=best["C"]).fit(X_train, y_train)
+    model = build_pipeline(seed, C=best["C"], sensitive_weight=sw).fit(X_train, y_train)
     y_pred = model.predict(X_test)
     proba = model.predict_proba(X_test)
     baseline = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
@@ -139,7 +157,8 @@ def train(params: dict) -> tuple[object, dict, dict, list[str], np.ndarray]:
     metrics = {
         "classifier": {
             "cross_validation_train": {"folds": params["training"]["cv_folds"], "strategy": "StratifiedGroupKFold (grupo = frase núcleo)",
-                                       "selected_C": best["C"], **{k: v for k, v in best.items() if k != "C"}},
+                                       "selected_C": best["C"], "selected_sensitive_weight": sw,
+                                       **{k: v for k, v in best.items() if k not in ("C", "sensitive_weight")}},
             "hyperparameter_search": search,
             "test": {
                 "n": len(y_test),
@@ -148,6 +167,8 @@ def train(params: dict) -> tuple[object, dict, dict, list[str], np.ndarray]:
                 "f1_weighted": round(f1_score(y_test, y_pred, average="weighted"), 4),
                 "mean_confidence": round(float(proba.max(axis=1).mean()), 4),
                 "sensitive_recall": round(float((sensitive_pred & sensitive_true).sum() / sensitive_true.sum()), 4),
+                "sensitive_precision": round(float((sensitive_pred & sensitive_true).sum() / max(sensitive_pred.sum(), 1)), 4),
+                "escalation_rate": round(float(sensitive_pred.mean()), 4),
             },
             "confidence_analysis": confidence_analysis,
             "baseline_most_frequent_test_accuracy": round(accuracy_score(y_test, baseline.predict(X_test)), 4),
@@ -155,7 +176,7 @@ def train(params: dict) -> tuple[object, dict, dict, list[str], np.ndarray]:
         },
         "retriever": retrieval,
     }
-    extra = {"best_C": best["C"], "threshold": threshold, "n_train": len(X_train), "n_test": len(X_test)}
+    extra = {"best_C": best["C"], "sensitive_weight": sw, "threshold": threshold, "n_train": len(X_train), "n_test": len(X_test)}
     cm = confusion_matrix(y_test, y_pred, labels=labels)
     return model, metrics, extra, labels, cm
 
@@ -168,7 +189,8 @@ def write_artifacts(out: Path, model, metrics: dict, extra: dict, labels: list[s
     metadata = {
         "model_name": params["model"]["name"],
         "model_version": params["model"]["version"],
-        "algorithm": f"FeatureUnion(TF-IDF palabras 1-2 + TF-IDF caracteres 3-5) -> LogisticRegression(C={extra['best_C']}, balanced)",
+        "algorithm": f"FeatureUnion(TF-IDF palabras 1-2 + TF-IDF caracteres 3-5) -> LogisticRegression(C={extra['best_C']}, "
+                     f"{'balanced' if extra['sensitive_weight'] == 1.0 else 'peso sensible x' + str(extra['sensitive_weight'])})",
         "classes": list(model.classes_),
         "sensitive_intents": sorted(SENSITIVE_INTENTS),
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -211,11 +233,14 @@ def log_to_mlflow(params: dict, metrics: dict, metadata: dict, manifest: dict, o
         })
         mlflow.log_params({"seed": params["seed"], "selected_C": clf["cross_validation_train"]["selected_C"],
                            "c_grid": str(params["training"]["c_grid"]), "cv_folds": params["training"]["cv_folds"],
+                           "selected_sensitive_weight": clf["cross_validation_train"].get("selected_sensitive_weight", 1.0),
+                           "sensitive_weight_grid": str(params["training"].get("sensitive_weight_grid", [1.0])),
                            "confidence_threshold": metadata["confidence_threshold"],
                            "target_precision": params["confidence"]["target_precision"],
                            "train_size": metadata["train_size"], "test_size": metadata["test_size"]})
         flat = {f"test_{k}": v for k, v in clf["test"].items() if k != "n"}
         flat.update({"cv_f1_macro_mean": clf["cross_validation_train"]["f1_macro_mean"],
+                     "cv_oof_sensitive_recall": clf["cross_validation_train"].get("oof_sensitive_recall", 0.0),
                      "baseline_accuracy": clf["baseline_most_frequent_test_accuracy"],
                      "retriever_recall_at_3": ret["with_classifier_hint"]["recall_at_3"],
                      "retriever_holdout_recall_at_3": ret["holdout_with_classifier_hint"]["recall_at_3"],

@@ -3,75 +3,159 @@
     "cross_validation_train": {
       "folds": 5,
       "strategy": "StratifiedGroupKFold (grupo = frase núcleo)",
-      "selected_C": 0.5,
-      "accuracy_mean": 0.8104,
-      "accuracy_std": 0.0769,
-      "f1_macro_mean": 0.8084,
-      "f1_macro_std": 0.076
+      "selected_C": 2.0,
+      "selected_sensitive_weight": 2.0,
+      "accuracy_mean": 0.802,
+      "accuracy_std": 0.0772,
+      "f1_macro_mean": 0.8018,
+      "f1_macro_std": 0.0756,
+      "oof_sensitive_recall": 0.7875
     },
     "hyperparameter_search": [
       {
         "C": 0.5,
+        "sensitive_weight": 1.0,
         "accuracy_mean": 0.8104,
         "accuracy_std": 0.0769,
         "f1_macro_mean": 0.8084,
-        "f1_macro_std": 0.076
+        "f1_macro_std": 0.076,
+        "oof_sensitive_recall": 0.7417
+      },
+      {
+        "C": 0.5,
+        "sensitive_weight": 2.0,
+        "accuracy_mean": 0.7912,
+        "accuracy_std": 0.083,
+        "f1_macro_mean": 0.7903,
+        "f1_macro_std": 0.0798,
+        "oof_sensitive_recall": 0.7958
+      },
+      {
+        "C": 0.5,
+        "sensitive_weight": 3.0,
+        "accuracy_mean": 0.777,
+        "accuracy_std": 0.0801,
+        "f1_macro_mean": 0.7731,
+        "f1_macro_std": 0.081,
+        "oof_sensitive_recall": 0.8417
       },
       {
         "C": 2.0,
+        "sensitive_weight": 1.0,
         "accuracy_mean": 0.8054,
         "accuracy_std": 0.074,
         "f1_macro_mean": 0.8035,
-        "f1_macro_std": 0.0742
+        "f1_macro_std": 0.0742,
+        "oof_sensitive_recall": 0.7292
+      },
+      {
+        "C": 2.0,
+        "sensitive_weight": 2.0,
+        "accuracy_mean": 0.802,
+        "accuracy_std": 0.0772,
+        "f1_macro_mean": 0.8018,
+        "f1_macro_std": 0.0756,
+        "oof_sensitive_recall": 0.7875
+      },
+      {
+        "C": 2.0,
+        "sensitive_weight": 3.0,
+        "accuracy_mean": 0.7954,
+        "accuracy_std": 0.0818,
+        "f1_macro_mean": 0.7954,
+        "f1_macro_std": 0.0792,
+        "oof_sensitive_recall": 0.8042
       },
       {
         "C": 8.0,
+        "sensitive_weight": 1.0,
         "accuracy_mean": 0.7995,
         "accuracy_std": 0.0679,
         "f1_macro_mean": 0.7969,
-        "f1_macro_std": 0.0674
+        "f1_macro_std": 0.0674,
+        "oof_sensitive_recall": 0.7125
+      },
+      {
+        "C": 8.0,
+        "sensitive_weight": 2.0,
+        "accuracy_mean": 0.8037,
+        "accuracy_std": 0.0725,
+        "f1_macro_mean": 0.8031,
+        "f1_macro_std": 0.0714,
+        "oof_sensitive_recall": 0.7833
+      },
+      {
+        "C": 8.0,
+        "sensitive_weight": 3.0,
+        "accuracy_mean": 0.7971,
+        "accuracy_std": 0.0793,
+        "f1_macro_mean": 0.7973,
+        "f1_macro_std": 0.0773,
+        "oof_sensitive_recall": 0.7917
       },
       {
         "C": 32.0,
+        "sensitive_weight": 1.0,
         "accuracy_mean": 0.7953,
         "accuracy_std": 0.0693,
         "f1_macro_mean": 0.793,
-        "f1_macro_std": 0.069
+        "f1_macro_std": 0.069,
+        "oof_sensitive_recall": 0.7125
+      },
+      {
+        "C": 32.0,
+        "sensitive_weight": 2.0,
+        "accuracy_mean": 0.7995,
+        "accuracy_std": 0.0707,
+        "f1_macro_mean": 0.7992,
+        "f1_macro_std": 0.0704,
+        "oof_sensitive_recall": 0.7667
+      },
+      {
+        "C": 32.0,
+        "sensitive_weight": 3.0,
+        "accuracy_mean": 0.7962,
+        "accuracy_std": 0.073,
+        "f1_macro_mean": 0.7959,
+        "f1_macro_std": 0.0719,
+        "oof_sensitive_recall": 0.7875
       }
     ],
     "test": {
       "n": 300,
-      "accuracy": 0.7733,
-      "f1_macro": 0.7623,
-      "f1_weighted": 0.7623,
-      "mean_confidence": 0.3539,
-      "sensitive_recall": 0.85
+      "accuracy": 0.7933,
+      "f1_macro": 0.7849,
+      "f1_weighted": 0.7849,
+      "mean_confidence": 0.4999,
+      "sensitive_recall": 0.8667,
+      "sensitive_precision": 0.7536,
+      "escalation_rate": 0.23
     },
     "confidence_analysis": {
-      "threshold_selected_oof": 0.3,
+      "threshold_selected_oof": 0.4,
       "target_precision": 0.9,
-      "test_coverage_above_threshold": 0.5567,
-      "test_accuracy_above_threshold": 0.9162,
-      "test_accuracy_below_threshold": 0.594
+      "test_coverage_above_threshold": 0.6767,
+      "test_accuracy_above_threshold": 0.9163,
+      "test_accuracy_below_threshold": 0.5361
     },
     "baseline_most_frequent_test_accuracy": 0.1,
     "per_class": {
       "aclaracion_cargo": {
-        "precision": 0.6122,
+        "precision": 0.6818,
         "recall": 1.0,
-        "f1-score": 0.7595,
+        "f1-score": 0.8108,
         "support": 30.0
       },
       "actualizacion_datos": {
-        "precision": 0.9091,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1-score": 0.9524,
+        "f1-score": 1.0,
         "support": 30.0
       },
       "banca_digital": {
-        "precision": 0.9444,
-        "recall": 0.5667,
-        "f1-score": 0.7083,
+        "precision": 1.0,
+        "recall": 0.6333,
+        "f1-score": 0.7755,
         "support": 30.0
       },
       "bloqueo_tarjeta": {
@@ -81,39 +165,39 @@
         "support": 30.0
       },
       "consulta_saldo": {
-        "precision": 0.7317,
+        "precision": 0.75,
         "recall": 1.0,
-        "f1-score": 0.8451,
+        "f1-score": 0.8571,
         "support": 30.0
       },
       "credito_prestamo": {
-        "precision": 0.8125,
+        "precision": 0.8667,
         "recall": 0.4333,
-        "f1-score": 0.5652,
+        "f1-score": 0.5778,
         "support": 30.0
       },
       "posible_fraude": {
-        "precision": 0.6774,
-        "recall": 0.7,
-        "f1-score": 0.6885,
+        "precision": 0.6286,
+        "recall": 0.7333,
+        "f1-score": 0.6769,
         "support": 30.0
       },
       "queja_servicio": {
-        "precision": 0.9375,
+        "precision": 0.8824,
         "recall": 1.0,
-        "f1-score": 0.9677,
+        "f1-score": 0.9375,
         "support": 30.0
       },
       "tarjeta_credito": {
-        "precision": 0.6538,
-        "recall": 0.5667,
-        "f1-score": 0.6071,
+        "precision": 0.6667,
+        "recall": 0.6,
+        "f1-score": 0.6316,
         "support": 30.0
       },
       "transferencias": {
         "precision": 1.0,
-        "recall": 0.5667,
-        "f1-score": 0.7234,
+        "recall": 0.6333,
+        "f1-score": 0.7755,
         "support": 30.0
       }
     }
@@ -140,8 +224,8 @@
     "holdout_with_classifier_hint": {
       "n_queries": 22,
       "recall_at_1": 0.5455,
-      "recall_at_3": 0.7727,
-      "mrr": 0.6728
+      "recall_at_3": 0.8182,
+      "mrr": 0.6917
     }
   }
 }

@@ -7,6 +7,8 @@ absolute_minimums:
   # Fraude y quejas deben escalarse: es la métrica de riesgo más importante (Fase I).
   classifier.test.sensitive_recall: 0.85
   retriever.with_classifier_hint.recall_at_3: 0.90
+  # Guardarraíl de la optimización v1.1.0: evitar sobre-escalar (carga a supervisores).
+  classifier.test.sensitive_precision: 0.70
 
 non_regression:
   tolerance: 0.01

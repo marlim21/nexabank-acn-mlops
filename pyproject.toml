@@ -1,6 +1,6 @@
 [project]
 name = "nexabank-acn"
-version = "3.0.0"
+version = "3.1.0"
 description = "Asistente Cognitivo NexaBank (ACN) — Fase III: pipeline MLOps/GitOps"
 requires-python = ">=3.13"
 

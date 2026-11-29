@@ -19,7 +19,9 @@ def test_artefactos_existen_y_hash_valido(root):
 
 def test_modelo_carga_una_vez_con_10_clases(assistant):
     assert len(assistant.classifier.classes) == 10
-    assert assistant.confidence_threshold == pytest.approx(0.30)
+    # El umbral se calibra en entrenamiento (OOF) y viaja en los metadatos del modelo versionado.
+    assert assistant.confidence_threshold == pytest.approx(assistant.metadata["confidence_threshold"])
+    assert 0.1 <= assistant.confidence_threshold <= 0.9
 
 
 @pytest.mark.parametrize("texto, esperado", [
