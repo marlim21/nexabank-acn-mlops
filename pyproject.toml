@@ -1,0 +1,20 @@
+[project]
+name = "nexabank-acn"
+version = "3.0.0"
+description = "Asistente Cognitivo NexaBank (ACN) — Fase III: pipeline MLOps/GitOps"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 160
+extend-exclude = [".venv", "build", "mlruns"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requiere servicio en ejecución"]

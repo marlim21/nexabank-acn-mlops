@@ -2,6 +2,15 @@
 # Una sola imagen facilita el despliegue en servicios de contenedores administrados (p. ej. Azure Container Apps).
 FROM python:3.13-slim AS runtime
 
+# Trazabilidad: versión y commit quedan grabados en la imagen (los inyecta CI con --build-arg).
+ARG APP_VERSION=3.0.0
+ARG GIT_SHA=local
+LABEL org.opencontainers.image.source="https://github.com/marlim21/nexabank-acn-mlops" \
+      org.opencontainers.image.title="nexabank-acn" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.revision="${GIT_SHA}" \
+      org.opencontainers.image.description="Asistente Cognitivo NexaBank (proyecto académico, datos sintéticos)"
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -9,7 +18,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/backend \
     PORT=8000 \
     ACN_ENV=docker \
-    ACN_SERVE_FRONTEND=true
+    ACN_SERVE_FRONTEND=true \
+    ACN_APP_VERSION=${APP_VERSION} \
+    ACN_GIT_SHA=${GIT_SHA}
 
 WORKDIR /app
 

@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: nexabank-acn-api:2.0.0
+    image: nexabank-acn-api:3.0.0
     container_name: acn-api
     env_file:
       - path: .env
@@ -21,7 +21,7 @@ services:
   frontend:
     build:
       context: ./frontend
-    image: nexabank-acn-frontend:2.0.0
+    image: nexabank-acn-frontend:3.0.0
     container_name: acn-frontend
     ports:
       - "8080:8080"

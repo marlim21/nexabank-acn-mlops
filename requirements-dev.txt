@@ -1,8 +1,14 @@
 -r requirements.txt
+# Pruebas
 pytest==9.2.0
 httpx==0.28.1
-# Prueba E2E en navegador (opcional)
-playwright==1.55.0
 pytest-cov==7.0.0
-matplotlib==3.10.7  # figuras de evidencia
-markdown==3.9  # generación de PDFs de documentación
+playwright==1.55.0  # E2E en navegador (opcional)
+# Calidad de código
+ruff==0.17.6
+# Pipeline de entrenamiento y MLOps
+pyyaml==6.0.4
+mlflow==3.18.0
+# Documentación y figuras
+matplotlib==3.10.7
+markdown==3.9

@@ -7,3 +7,8 @@ __pycache__/
 evidencias/tmp/
 .coverage
 docs/.*.html
+# Fase III
+build/
+mlruns/
+mlartifacts/
+monitoring/reports/tmp/

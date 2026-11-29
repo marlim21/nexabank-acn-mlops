@@ -7,8 +7,15 @@ import logging
 from fastapi import APIRouter, HTTPException, Request, status
 
 from app.schemas import (
-    ClassifyRequest, ErrorResponse, FeedbackRequest, FeedbackResponse, Motive, SuggestRequest,
-    SuggestResponse, SummarizeRequest, SummarizeResponse,
+    ClassifyRequest,
+    ErrorResponse,
+    FeedbackRequest,
+    FeedbackResponse,
+    Motive,
+    SuggestRequest,
+    SuggestResponse,
+    SummarizeRequest,
+    SummarizeResponse,
 )
 from app.services.assistant import ACNAssistant
 
