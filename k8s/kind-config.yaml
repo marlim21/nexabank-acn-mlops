@@ -1,0 +1,6 @@
+# Clúster local de un nodo para la demostración GitOps (kind sobre Docker/Colima).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: acn
+nodes:
+  - role: control-plane

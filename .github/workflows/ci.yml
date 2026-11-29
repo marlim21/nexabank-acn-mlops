@@ -34,6 +34,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint (ruff)
         run: ruff check .
+      - name: Validar manifiestos GitOps (kustomize build de cada ambiente)
+        run: for d in k8s/overlays/staging k8s/overlays/prod k8s/monitoring; do kubectl kustomize "$d" > /dev/null && echo "OK $d"; done
       - name: Validación de datos (esquema, nulos, duplicados, balance, fuga, manifiesto)
         run: pytest tests/data -v
       - name: Pruebas unitarias, API, casos extremos y validación del modelo

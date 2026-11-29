@@ -1,0 +1,9 @@
+# Manifiestos base del ACN. Cada ambiente (overlays/) solo declara sus diferencias.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+labels:
+  - pairs: {app.kubernetes.io/name: acn, app.kubernetes.io/part-of: nexabank-acn}
+    includeSelectors: true
