@@ -6,7 +6,6 @@
 **Estados:**
 - ✅ = generada y guardada.
 - 🟡 = la genera el autor (requiere su sesión o su voz).
-- ⏳ = se genera en el último paso del entregable.
 
 **Rutas:** `06_Evidencias/…` es la carpeta del ZIP; `repo:` indica una ruta dentro del repositorio.
 
@@ -38,23 +37,23 @@
 | Reporte de drift estable y con drift | `scripts/drift_report.py` | repo: `monitoring/reports/drift_*` | ✅ |
 | Registro de experimentos y comparación de modelos | MLflow UI | `06_Evidencias/mlflow/01_mlflow_comparacion_v100_vs_v110.png`, `02_mlflow_experimento.png` | ✅ |
 | Optimización: hallazgo → hipótesis → antes/después → decisión | OPT-01 | repo: `docs/optimizacion.md`; PR #5 | ✅ |
-| Incidentes reales con causa raíz | INC-01 (arquitectura arm64), INC-02 (métricas) | `06_Evidencias/incidentes/`, PRs #7 y #9 | ✅ |
+| Incidentes reales con causa raíz | INC-01 (arquitectura arm64), INC-02 (métricas) | `06_Evidencias/incidentes/INC-01_ErrImagePull_arquitectura_arm64.txt`, PRs #7 y #9 | ✅ |
 
 ## Criterio 3 · Portfolio técnico-estratégico
 
 | Evidencia auténtica requerida | Cómo obtenerla | Ubicación en la entrega | Estado |
 |---|---|---|---|
-| Portfolio de 13 secciones con narrativa de negocio y técnica | `docs/portfolio.md` → PDF | `03_Portfolio/Portfolio_ACN_Fase_III.pdf` | ⏳ |
-| Visuales: arquitectura, flujo MLOps, tablero, experimentos, antes/después, cronología | Capturas de `06_Evidencias` y diagramas | Dentro del PDF | ⏳ |
-| Documento técnico de operación | `docs/operacion.md` → PDF | `02_Documento_Operacion/Documento_Tecnico_Operacion.pdf` | ⏳ |
+| Portfolio de 13 secciones con narrativa de negocio y técnica | `docs/portfolio.md` → PDF | `03_Portfolio/Portfolio_ACN_Fase_III.pdf` | ✅ |
+| Visuales: arquitectura, flujo MLOps, tablero, experimentos, antes/después, cronología | Capturas de `06_Evidencias` y diagramas | Dentro del PDF | ✅ |
+| Documento técnico de operación | `docs/operacion.md` → PDF | `02_Documento_Operacion/Documento_Tecnico_Operacion.pdf` | ✅ |
 
 ## Criterio 4 · Presentación profesional y preparación para la industria
 
 | Evidencia auténtica requerida | Cómo obtenerla | Ubicación en la entrega | Estado |
 |---|---|---|---|
-| Deck de 11 diapositivas con notas del presentador | `docs/presentacion_guion.md` → .pptx | `04_Presentacion/Presentacion_ACN_Fase_III.pptx` | ⏳ |
-| Guion con tiempos (10 min) | `docs/presentacion_guion.md` → PDF | `04_Presentacion/Guion_Presentacion.pdf` | ⏳ |
-| Simulación de entrevista (23 preguntas y respuestas) | `docs/entrevista.md` → PDF | `05_Simulacion_Entrevista/Simulacion_Entrevista.pdf` | ⏳ |
+| Deck de 11 diapositivas con notas del presentador | `scripts/build_deck.py` → .pptx | `04_Presentacion/Presentacion_ACN_Fase_III.pptx` | ✅ |
+| Guion con tiempos (10 min) | `docs/presentacion_guion.md` → PDF | `04_Presentacion/Guion_Presentacion.pdf` | ✅ |
+| Simulación de entrevista (23 preguntas y respuestas) | `docs/entrevista.md` → PDF | `05_Simulacion_Entrevista/Simulacion_Entrevista.pdf` | ✅ |
 | **Grabación de la presentación y de la simulación** | El autor graba (Zoom/OBS) la exposición y responde al menos 8 preguntas | `05_Simulacion_Entrevista/enlace_grabacion.txt` | 🟡 |
 | Registro de práctica de la entrevista | Tabla al final de `entrevista.md` | Dentro del PDF | 🟡 |
 

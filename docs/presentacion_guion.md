@@ -55,7 +55,7 @@
 **Transición:** "Cuando algo pasa el gate, ¿cómo llega a producción y cómo se revierte?"
 
 ### 6 · GitOps: promoción, rollback e INC-01 (1:10)
-**En pantalla:** Argo CD con 3 apps *Synced/Healthy*, el PR de promoción, el PR de revert y la línea de tiempo de INC-01.
+**En pantalla:** Argo CD con 4 apps *Synced/Healthy*, el PR de promoción, el PR de revert y la línea de tiempo de INC-01.
 **Guion:**
 > "Producción se promueve con un script que abre un PR con checklist. Al hacer merge, Argo CD actualiza producción con un rolling update sin corte. El rollback es un `git revert`: lo hice, y en 19 segundos Argo CD regresó producción a la versión anterior, sin tocar el clúster. También tuve un incidente real: al primer despliegue los pods fallaron con 'no match for platform'. La causa raíz era que CI construía solo para amd64 y mi nodo es ARM. Lo corregí con una imagen multi-arquitectura y agregué una verificación en CI para que no se repita."
 
