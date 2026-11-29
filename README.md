@@ -1,4 +1,57 @@
-# Asistente Cognitivo NexaBank (ACN) — Fase II
+# Asistente Cognitivo NexaBank (ACN) — Fase III: MLOps + GitOps
+
+[![CI-CD](https://github.com/marlim21/nexabank-acn-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/marlim21/nexabank-acn-mlops/actions/workflows/ci.yml)
+
+> **NexaBank es una empresa ficticia**; datos sintéticos. Proyecto final de la Maestría en IA (Tecmilenio) — Martin Limon, nov-2026.
+> La Fase II (API, frontend, Docker, pruebas) se conserva íntegra más abajo; esta sección resume lo agregado en la Fase III.
+
+## Fase III en un vistazo
+
+```mermaid
+flowchart LR
+    PR[Pull request] --> CI[CI-CD: lint · 114 pruebas · 17 validaciones de datos<br/>entrenamiento · MLflow · quality gate · imagen · integración]
+    CI -->|imagen multi-arquitectura| REG[(GHCR)]
+    CI -->|commit del tag| STG[k8s/overlays/staging]
+    PROMO[scripts/promote.sh → PR] --> PRD[k8s/overlays/prod]
+    STG & PRD -.-> ARGO[Argo CD en kind]
+    ARGO --> K[acn-staging · acn-prod · monitoring]
+    K --> MON[Prometheus · Grafana · 7 alertas]
+    DRIFT[Action semanal de drift] --> ISSUE[Issue automático]
+```
+
+| Capacidad | Dónde | Resultado verificado |
+|---|---|---|
+| Pipeline CI/CD con quality gate | `.github/workflows/ci.yml`, `scripts/quality_gate.py`, `configs/` | El PR #6 (modelo degradado) fue **rechazado**; reproducibilidad exacta en CI Linux |
+| Versionado | `data/DATA_VERSION.json`, MLflow (`mlruns/`), tags `sha-xxxxxxx` en GHCR | `data_version` 8c3bdae2f381; corridas v1.0.0 y v1.1.0 |
+| GitOps | `k8s/`, `argocd/`, `scripts/bootstrap_cluster.sh`, `scripts/promote.sh` | Promoción por PR (#8, #10); **rollback por `git revert` en 19 s** (#11) |
+| Monitoreo y alertas | `GET /metrics`, `k8s/monitoring/` | Dashboard de 13 paneles, descubrimiento por pod, 7 reglas con runbook |
+| Auditoría | Logger `acn.audit` (JSON) | Versión de app, modelo, datos y commit por evento; sin texto del cliente |
+| Drift | `scripts/drift_report.py`, `.github/workflows/drift.yml` | Ola de fraude simulada: PSI 0.564; recall sensible 0.85 → 0.73 |
+| Optimización | `docs/optimizacion.md` | v1.1.0: accuracy 0.773 → 0.793, F1 0.762 → 0.785, recall sensible 0.85 → 0.867 |
+
+**Documentación de la Fase III:**
+- [Documento técnico de operación](docs/operacion.md)
+- [Bitácora de optimización](docs/optimizacion.md)
+- [Portfolio](docs/portfolio.md)
+- [Guion de presentación](docs/presentacion_guion.md)
+- [Simulación de entrevista](docs/entrevista.md)
+- [Matriz de evidencias](docs/matriz_evidencias.md)
+
+### Inicio rápido (Fase III)
+
+```bash
+python3.13 -m venv .venv && source .venv/bin/activate && pip install -r requirements-dev.txt
+pytest -q --ignore=tests/e2e                  # pruebas + validación de datos
+python training/train.py --out build/candidate  # entrenamiento + MLflow
+python scripts/quality_gate.py --candidate build/candidate/metrics.json --champion model/artifacts/metrics.json
+bash scripts/bootstrap_cluster.sh             # kind + Argo CD + app raíz (staging, prod, monitoring)
+mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+```
+
+---
+
+# Documentación heredada de la Fase II
+
 
 Implementación técnica, integración, contenerización y preparación para despliegue del proyecto de IA
 definido en la Fase I (*Business Case* del Asistente Cognitivo NexaBank).
