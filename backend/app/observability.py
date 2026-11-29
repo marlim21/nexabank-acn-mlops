@@ -54,6 +54,19 @@ def set_build_info(settings, metadata: dict | None) -> None:
     MODEL_LOADED.set(1 if metadata else 0)
 
 
+def init_series(intents: list[str], sensitive: set[str]) -> None:
+    """Crea en 0 todas las series conocidas. Sin esto, la primera observación de una serie nueva
+    se pierde en increase()/rate() de Prometheus y los cocientes salen distorsionados (INC-02)."""
+    for endpoint in ("suggest", "classify", "summarize"):
+        for intent in intents:
+            PREDICTIONS.labels(endpoint=endpoint, intent=intent, sensitive=str(intent in sensitive).lower())
+        LOW_CONFIDENCE.labels(endpoint=endpoint)
+        ESCALATIONS.labels(endpoint=endpoint)
+        CONFIDENCE.labels(endpoint=endpoint)
+    for decision in ("aprobada", "editada", "rechazada"):
+        FEEDBACK.labels(decision=decision)
+
+
 def record_prediction(endpoint: str, motive: dict) -> None:
     PREDICTIONS.labels(endpoint=endpoint, intent=motive["intent"], sensitive=str(motive["sensible"]).lower()).inc()
     CONFIDENCE.labels(endpoint=endpoint).observe(motive["confianza"])

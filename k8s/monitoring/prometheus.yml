@@ -1,4 +1,5 @@
-# Prometheus en el clúster: recolecta /metrics de staging y producción.
+# Prometheus en el clúster: descubre y recolecta CADA pod del ACN en staging y producción.
+# INC-02: antes se raspaba el Service; con 2 réplicas (y sessionAffinity) solo se veía un pod.
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -7,8 +8,15 @@ rule_files:
 scrape_configs:
   - job_name: acn
     metrics_path: /metrics
-    static_configs:
-      - targets: ["acn.acn-staging.svc.cluster.local:8000"]
-        labels: {env: staging}
-      - targets: ["acn.acn-prod.svc.cluster.local:8000"]
-        labels: {env: prod}
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces: {names: [acn-staging, acn-prod]}
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: acn
+        action: keep
+      - source_labels: [__meta_kubernetes_namespace]
+        regex: acn-(.*)
+        target_label: env
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod

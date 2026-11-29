@@ -59,3 +59,16 @@ def test_auditoria_json_sin_texto_del_cliente(client, caplog):
     assert decision["decision"] == "editada" and decision["id_sugerencia"] == d["id_sugerencia"]
     raw = " ".join(r.getMessage() for r in caplog.records)
     assert "4152" not in raw and "Monterrey" not in raw
+
+
+def test_encabezados_de_trazabilidad(client):
+    r = client.post("/api/v1/classify", json={"texto": "Olvidé mi contraseña de la app"})
+    assert r.headers["X-ACN-App-Version"] and r.headers["X-ACN-Model-Version"]
+    assert r.headers["X-ACN-Model-Version"] == client.get("/api/v1/model/info").json()["version_modelo"]
+
+
+def test_series_inicializadas_en_cero(client):
+    """INC-02: todas las combinaciones conocidas existen desde el arranque (evita cocientes distorsionados)."""
+    text = client.get("/metrics").text
+    assert 'acn_predictions_total{endpoint="summarize",intent="consulta_saldo",sensitive="false"}' in text
+    assert 'acn_feedback_total{decision="rechazada"}' in text

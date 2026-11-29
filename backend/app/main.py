@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
 from app.config import get_settings
-from app.observability import HTTP_LATENCY, HTTP_REQUESTS, MODEL_LOADED, render_metrics, request_id_var, set_build_info
+from app.observability import HTTP_LATENCY, HTTP_REQUESTS, MODEL_LOADED, init_series, render_metrics, request_id_var, set_build_info
 from app.schemas import HealthResponse
 from app.services.assistant import ACNAssistant, ModelLoadError
 
@@ -33,6 +33,7 @@ async def lifespan(app: FastAPI):
         app.state.assistant = ACNAssistant(settings)
         app.state.load_error = None
         set_build_info(settings, app.state.assistant.metadata)
+        init_series(app.state.assistant.classifier.classes, set(app.state.assistant.metadata.get("sensitive_intents", [])))
     except ModelLoadError as exc:
         logger.error("No se pudo cargar el modelo: %s", exc)
         app.state.assistant, app.state.load_error = None, str(exc)
@@ -67,6 +68,11 @@ async def guard_and_log(request: Request, call_next):
         request_id_var.reset(token)
     elapsed = time.perf_counter() - start
     response.headers["X-Request-ID"] = request_id
+    # Trazabilidad: cada respuesta indica qué versión de la app y del modelo la produjo.
+    response.headers["X-ACN-App-Version"] = settings.app_version
+    assistant = getattr(request.app.state, "assistant", None)
+    if assistant is not None:
+        response.headers["X-ACN-Model-Version"] = str(assistant.metadata.get("model_version"))
     # Etiqueta = plantilla de ruta (no la URL cruda) para acotar la cardinalidad de las métricas.
     route = getattr(request.scope.get("route"), "path", "no_encontrada")
     if route != "/metrics":
