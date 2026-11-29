@@ -1,0 +1,17 @@
+# Proyecto de Argo CD: limita de qué repositorio y a qué namespaces puede desplegar el ACN.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: acn
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # se crea antes que las aplicaciones
+spec:
+  description: Asistente Cognitivo NexaBank (Fase III)
+  sourceRepos: ["https://github.com/marlim21/nexabank-acn-mlops.git"]
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: acn-staging}
+    - {server: https://kubernetes.default.svc, namespace: acn-prod}
+    - {server: https://kubernetes.default.svc, namespace: monitoring}
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}

@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acn-prod
+  namespace: argocd
+  labels: {app.kubernetes.io/part-of: nexabank-acn, environment: prod}
+spec:
+  project: acn
+  source:
+    repoURL: https://github.com/marlim21/nexabank-acn-mlops.git
+    targetRevision: main
+    path: k8s/overlays/prod
+  destination: {server: https://kubernetes.default.svc, namespace: acn-prod}
+  # Sincronización automática: Git es la única fuente de verdad. selfHeal revierte cambios manuales
+  # hechos con kubectl (drift de configuración); prune elimina recursos que se borren de Git.
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]
+    retry: {limit: 3, backoff: {duration: 10s, factor: 2, maxDuration: 2m}}
+  revisionHistoryLimit: 10
