@@ -10,11 +10,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
 from app.config import get_settings
+from app.observability import HTTP_LATENCY, HTTP_REQUESTS, MODEL_LOADED, render_metrics, request_id_var, set_build_info
 from app.schemas import HealthResponse
 from app.services.assistant import ACNAssistant, ModelLoadError
 
@@ -31,9 +32,11 @@ async def lifespan(app: FastAPI):
     try:
         app.state.assistant = ACNAssistant(settings)
         app.state.load_error = None
+        set_build_info(settings, app.state.assistant.metadata)
     except ModelLoadError as exc:
         logger.error("No se pudo cargar el modelo: %s", exc)
         app.state.assistant, app.state.load_error = None, str(exc)
+        set_build_info(settings, None)
     yield
 
 
@@ -56,11 +59,21 @@ async def guard_and_log(request: Request, call_next):
     length = request.headers.get("content-length")
     if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
         return JSONResponse({"error": "solicitud_demasiado_grande", "detalle": f"Máximo {MAX_BODY_BYTES} bytes"}, status_code=413)
+    token = request_id_var.set(request_id)
     start = time.perf_counter()
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    finally:
+        request_id_var.reset(token)
+    elapsed = time.perf_counter() - start
     response.headers["X-Request-ID"] = request_id
+    # Etiqueta = plantilla de ruta (no la URL cruda) para acotar la cardinalidad de las métricas.
+    route = getattr(request.scope.get("route"), "path", "no_encontrada")
+    if route != "/metrics":
+        HTTP_REQUESTS.labels(method=request.method, route=route, status=str(response.status_code)).inc()
+        HTTP_LATENCY.labels(route=route).observe(elapsed)
     # No se registra el contenido de los mensajes (privacidad): solo metadatos.
-    logger.info("req=%s %s %s -> %s %.1fms", request_id, request.method, request.url.path, response.status_code, (time.perf_counter() - start) * 1000)
+    logger.info("req=%s %s %s -> %s %.1fms", request_id, request.method, request.url.path, response.status_code, elapsed * 1000)
     return response
 
 
@@ -95,6 +108,15 @@ def health(request: Request) -> JSONResponse:
         detalle=None if assistant else getattr(request.app.state, "load_error", None),
     )
     return JSONResponse(body.model_dump(), status_code=200 if assistant else 503)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics(request: Request) -> Response:
+    """Métricas en formato Prometheus (operación, modelo y negocio)."""
+    # El estado del modelo se lee en cada scrape: refleja el proceso real, no un valor fijado al arrancar.
+    MODEL_LOADED.set(1 if getattr(request.app.state, "assistant", None) else 0)
+    body, content_type = render_metrics()
+    return Response(body, media_type=content_type)
 
 
 app.include_router(router)

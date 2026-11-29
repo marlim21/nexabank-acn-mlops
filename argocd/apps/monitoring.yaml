@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acn-monitoring
+  namespace: argocd
+  labels: {app.kubernetes.io/part-of: nexabank-acn}
+spec:
+  project: acn
+  source:
+    repoURL: https://github.com/marlim21/nexabank-acn-mlops.git
+    targetRevision: main
+    path: k8s/monitoring
+  destination: {server: https://kubernetes.default.svc, namespace: monitoring}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]

@@ -172,10 +172,15 @@ class ACNAssistant:
         self.feedback.add(decision)
         return True
 
+    def issued_intent(self, suggestion_id: str) -> str | None:
+        return self._issued.get(suggestion_id)
+
     def info(self) -> dict:
         return {
             "nombre_modelo": self.metadata.get("model_name"),
             "version_modelo": self.metadata.get("model_version"),
+            "version_datos": self.metadata.get("data_version"),
+            "commit_entrenamiento": self.metadata.get("git_commit"),
             "entrenado_en": self.metadata.get("trained_at"),
             "algoritmo": self.metadata.get("algorithm"),
             "sklearn_version": self.metadata.get("sklearn_version"),

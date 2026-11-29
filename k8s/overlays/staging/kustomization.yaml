@@ -1,0 +1,17 @@
+# Ambiente STAGING: lo actualiza automáticamente CI (job "GitOps → staging") en cada merge a main.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: acn-staging
+resources:
+  - ../../base
+  - namespace.yaml
+configMapGenerator:
+  - name: acn-config
+    literals:
+      - ACN_ENV=staging
+      - ACN_LOG_LEVEL=INFO
+      - ACN_LLM_ENABLED=false
+      - ACN_CORS_ORIGINS=http://localhost:8001
+images:
+  - name: ghcr.io/marlim21/nexabank-acn-mlops
+    newTag: 3.0.0

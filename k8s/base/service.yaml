@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: acn
+spec:
+  selector: {app: acn}
+  # El estado de sugerencias vive en memoria del pod: afinidad por cliente mientras se migra a Redis.
+  sessionAffinity: ClientIP
+  ports: [{port: 8000, targetPort: http, name: http}]

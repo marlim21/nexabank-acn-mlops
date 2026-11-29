@@ -1,0 +1,25 @@
+# Ambiente PRODUCCIÓN: solo cambia mediante un pull request de promoción aprobado
+# (workflow "Promover a producción"). Rollback = git revert del commit de promoción.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: acn-prod
+resources:
+  - ../../base
+  - namespace.yaml
+  - pdb.yaml
+configMapGenerator:
+  - name: acn-config
+    literals:
+      - ACN_ENV=prod
+      - ACN_LOG_LEVEL=INFO
+      - ACN_LLM_ENABLED=false
+      - ACN_CORS_ORIGINS=http://localhost:8002
+patches:
+  - target: {kind: Deployment, name: acn}
+    patch: |
+      - op: replace
+        path: /spec/replicas
+        value: 2
+images:
+  - name: ghcr.io/marlim21/nexabank-acn-mlops
+    newTag: 3.0.0
