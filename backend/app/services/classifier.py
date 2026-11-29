@@ -27,12 +27,15 @@ INTENT_LABELS_ES: dict[str, str] = {
 SENSITIVE_INTENTS: frozenset[str] = frozenset({"posible_fraude", "queja_servicio"})
 
 
-def build_pipeline(seed: int = 42, C: float = 8.0) -> Pipeline:
+def build_pipeline(seed: int = 42, C: float = 8.0, sensitive_weight: float = 1.0) -> Pipeline:
+    """sensitive_weight > 1 penaliza más los errores en fraude y queja (aprendizaje sensible al costo)."""
     features = FeatureUnion([
         ("words", TfidfVectorizer(preprocessor=normalize_text, ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
         ("chars", TfidfVectorizer(preprocessor=normalize_text, analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=2)),
     ])
-    clf = LogisticRegression(C=C, max_iter=3000, class_weight="balanced", random_state=seed)
+    # Clases balanceadas; si sensitive_weight != 1 se usa un peso explícito por clase (fraude/queja más costosos).
+    weights = "balanced" if sensitive_weight == 1.0 else {c: (sensitive_weight if c in SENSITIVE_INTENTS else 1.0) for c in INTENT_LABELS_ES}
+    clf = LogisticRegression(C=C, max_iter=3000, class_weight=weights, random_state=seed)
     return Pipeline([("features", features), ("clf", clf)])
 
 
