@@ -3,7 +3,7 @@
 FROM python:3.13-slim AS runtime
 
 # Trazabilidad: versión y commit quedan grabados en la imagen (los inyecta CI con --build-arg).
-ARG APP_VERSION=3.0.0
+ARG APP_VERSION=3.1.0
 ARG GIT_SHA=local
 LABEL org.opencontainers.image.source="https://github.com/marlim21/nexabank-acn-mlops" \
       org.opencontainers.image.title="nexabank-acn" \

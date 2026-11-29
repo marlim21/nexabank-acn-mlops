@@ -17,7 +17,7 @@ def _bool(name: str, default: bool) -> bool:
 @dataclass(frozen=True)
 class Settings:
     app_name: str = "Asistente Cognitivo NexaBank (ACN)"
-    app_version: str = os.getenv("ACN_APP_VERSION", "3.0.0")
+    app_version: str = os.getenv("ACN_APP_VERSION", "3.1.0")
     environment: str = os.getenv("ACN_ENV", "local")
     git_sha: str = os.getenv("ACN_GIT_SHA", "local")
     artifacts_dir: Path = Path(os.getenv("ACN_ARTIFACTS_DIR", PROJECT_ROOT / "model" / "artifacts"))

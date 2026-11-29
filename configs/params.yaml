@@ -2,7 +2,7 @@
 # Cualquier cambio aquí pasa por pull request: CI reentrena, registra en MLflow y aplica el quality gate.
 model:
   name: acn-intent-classifier
-  version: "1.0.0"
+  version: "1.1.0"
 
 seed: 42
 
@@ -17,6 +17,11 @@ training:
   cv_folds: 5
   # Rejilla de regularización (se elige por F1 macro con validación cruzada agrupada).
   c_grid: [0.5, 2.0, 8.0, 32.0]
+  # v1.1.0 (optimización): peso de costo para fraude y queja. Regla de selección con predicciones
+  # out-of-fold: entre las configuraciones cuyo F1 macro está a <= f1_tolerance del mejor, se elige
+  # la de mayor recall de casos sensibles (un fraude no escalado cuesta más que un escalamiento de más).
+  sensitive_weight_grid: [1.0, 2.0, 3.0]
+  f1_tolerance: 0.01
 
 confidence:
   # Umbral de "confianza baja": menor umbral cuyas predicciones OOF alcanzan esta exactitud.
