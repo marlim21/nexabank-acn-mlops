@@ -51,7 +51,7 @@ Costo de infraestructura de la Fase III: **$0**. Se usó GitHub (repositorio pú
 | # | Objetivo | Criterio de aceptación | Resultado |
 |---|---|---|---|
 | O1 | Ningún modelo llega a staging sin validación | Quality gate obligatorio en CI; un PR con modelo degradado queda bloqueado | Cumplido: el PR #6 fue rechazado por el gate |
-| O2 | El despliegue es declarativo y reversible | Los ambientes se sincronizan desde Git; el rollback se hace con `git revert` | Ver la sección 11 y la evidencia E-12 a E-14 |
+| O2 | El despliegue es declarativo y reversible | Los ambientes se sincronizan desde Git; el rollback se hace con `git revert` | Cumplido: promociones por PR (#8, #10) y rollback por revert (#11) en **19 s** desde el merge hasta producción lista |
 | O3 | Detectar degradación sin etiquetas | El monitor de drift distingue el escenario estable de la ola de fraude | Cumplido: PSI de 0.033 contra 0.564 |
 | O4 | Mejorar el modelo con evidencia | Iteración documentada con antes y después, y quality gate aprobado | Cumplido: OPT-01 (v1.1.0) |
 
@@ -346,5 +346,20 @@ git commit -am "..." && git push && gh pr create
 | Clúster local (kind), no alta disponibilidad | — | Medio | Recreación desde Git en minutos | AKS o Container Apps con el mismo flujo GitOps |
 | Recuperador léxico (holdout 0.82) | Media | Medio | El agente ve 3 fuentes | Embeddings semánticos |
 | Métricas de Prometheus efímeras (`emptyDir`) | — | Bajo | Retención de 7 días | Volumen persistente / Thanos |
+
+**Incidentes reales de la Fase III:**
+
+| ID | Síntoma | Causa raíz | Corrección | Prevención |
+|---|---|---|---|---|
+| INC-01 | Pods en `ErrImagePull: no match for platform in manifest` tras la primera sincronización | La imagen era solo amd64 y el nodo kind es arm64; además, el tag 3.0.0 nunca se publicó (corrida cancelada) | PR #7: imagen multi-arquitectura con buildx; promoción PR #8 | CI verifica que el manifiesto tenga amd64 y arm64 |
+| INC-02 | El panel de escalamientos marcaba 194 %; Prometheus veía 1 de 2 réplicas; el panel de errores 5xx decía *No data* | Series nuevas pierden su primer conteo en `increase()`; se raspaba el Service con afinidad de sesión | PR #9: series inicializadas en 0, descubrimiento por pod con RBAC, `or vector(0)` | Prueba `test_series_inicializadas_en_cero`; panel de *targets* por pod |
+
+**Simulacro de rollback (RB-06), ejecutado el 29-nov-2026:**
+1. Producción estaba en `sha-838a0fd`, app 3.2.0 (PR #10).
+2. Se hizo `git revert` del merge en el PR #11.
+3. Argo CD sincronizó solo: producción volvió a `sha-c058af1`, app 3.1.0, *Synced/Healthy*.
+4. Tardó **19 s** desde el merge, sin comandos manuales en el clúster.
+
+La evidencia está en `06_Evidencias/gitops/05_rollback_antes.txt` y `05_rollback_despues.txt`.
 
 **Lección aprendida de proceso:** al fusionar PRs apilados con borrado automático de ramas, GitHub cerró los PRs dependientes (#2 y #4). Se reabrieron, se reasignaron a `main` y se documentó la nota en cada PR. La regla queda así: fusionar PRs apilados sin borrar ramas y reasignar la base antes de fusionar.

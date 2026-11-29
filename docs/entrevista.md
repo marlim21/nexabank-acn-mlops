@@ -81,7 +81,7 @@ Si falla, el job falla y el PR queda bloqueado. Lo comprobé con un control nega
 ## D. Despliegue, escalabilidad y seguridad
 
 ### 12. ¿Cómo haces rollback?
-**Breve:** Con `git revert` del commit de promoción: Argo CD vuelve a la imagen anterior en segundos y el rollback queda auditado en Git. En emergencia existe `argocd app rollback`, pero es temporal, porque `selfHeal` vuelve a lo que diga Git. Por eso el camino correcto es siempre Git.
+**Breve:** Con `git revert` del commit de promoción, y queda auditado en Git. Lo ensayé: Argo CD regresó producción de v3.2.0 a v3.1.0 en 19 segundos. En emergencia existe `argocd app rollback`, pero es temporal, porque `selfHeal` vuelve a lo que diga Git. Por eso el camino correcto es siempre Git.
 
 ### 13. ¿Cómo harías crecer esta solución?
 **Breve:**
@@ -135,7 +135,7 @@ Acepté el *trade-off* de precisión porque un escalamiento de más cuesta minut
 **Breve:** No desplegar en Azure en esta fase. Ya tenía el manual de la Fase II, pero con el plazo y el costo preferí un GitOps real en Kubernetes local, con evidencia auténtica de sincronización y rollback, antes que un despliegue en nube a medias. El flujo es portable: cambiar kind por AKS es cambiar el destino de Argo CD.
 
 ### 19. ¿Algo salió mal? ¿Qué aprendiste?
-**Breve:** Sí. Al fusionar PRs apilados con borrado automático de ramas, GitHub cerró los PRs dependientes. Los reabrí, los reasigné a `main` y dejé la nota en cada PR. Lo documenté como lección: con PRs apilados no se borran ramas y se reasigna la base antes de fusionar. También descarté una hipótesis de optimización con datos. Prefiero mostrar iteraciones reales.
+**Breve:** Sí, y lo documenté como incidentes. INC-01: el primer despliegue falló porque la imagen era solo amd64 y el nodo es ARM; lo corregí con una imagen multi-arquitectura y una verificación en CI. INC-02: el dashboard marcaba 194 % de escalamientos porque Prometheus pierde el primer conteo de series nuevas; inicialicé los contadores en 0 y pasé a raspar cada pod. Además, Al fusionar PRs apilados con borrado automático de ramas, GitHub cerró los PRs dependientes. Los reabrí, los reasigné a `main` y dejé la nota en cada PR. Lo documenté como lección: con PRs apilados no se borran ramas y se reasigna la base antes de fusionar. También descarté una hipótesis de optimización con datos. Prefiero mostrar iteraciones reales.
 
 ### 20. ¿Cuáles son los principales riesgos que quedan?
 **Breve:** Hay cuatro:

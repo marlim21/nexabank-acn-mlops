@@ -17,12 +17,23 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else DOCS / "pdf"
 
+# (markdown, ruta del PDF relativa a la salida, título, subtítulo)
 DOCUMENTS = [
-    ("manual_despliegue.md", "Manual_Despliegue_Cloud.pdf", "Manual de despliegue en la nube",
-     "Procedimiento para trasladar la solución contenerizada a Azure Container Apps"),
-    ("validacion_pruebas.md", "Documento_Validacion_Pruebas.pdf", "Documento de validación y pruebas",
-     "Pruebas unitarias, de integración, funcionales, de casos extremos y validación del modelo"),
+    ("operacion.md", "02_Documento_Operacion/Documento_Tecnico_Operacion.pdf", "Documento técnico de operación",
+     "Pipeline MLOps/GitOps, monitoreo, auditoría, alertas, optimización y runbook"),
+    ("optimizacion.md", "02_Documento_Operacion/Bitacora_Optimizacion.pdf", "Bitácora de optimización basada en datos",
+     "Hallazgo, evidencia, hipótesis, cambio, comparación antes/después y decisión"),
+    ("portfolio.md", "03_Portfolio/Portfolio_ACN_Fase_III.pdf", "Portfolio técnico-estratégico",
+     "De un business case a un sistema de IA operable, auditable y mejorable con datos"),
+    ("presentacion_guion.md", "04_Presentacion/Guion_Presentacion.pdf", "Guion de presentación profesional",
+     "Presentación de 10 minutos: guion por diapositiva, tiempos y transiciones"),
+    ("entrevista.md", "05_Simulacion_Entrevista/Simulacion_Entrevista.pdf", "Simulación de entrevista",
+     "23 preguntas con respuesta breve y ampliada en 7 bloques"),
+    ("matriz_evidencias.md", "07_Matriz_Evidencias/Matriz_Evidencias.pdf", "Matriz de evidencias y trazabilidad",
+     "Evidencia auténtica por criterio de la rúbrica de la Fase III"),
 ]
+PHASE = "Fase III"
+REPO = "https://github.com/marlim21/nexabank-acn-mlops"
 
 CSS = """
 @page { size: A4; margin: 22mm 18mm 20mm 18mm; }
@@ -80,13 +91,13 @@ def build_html(md_file: str, title: str, subtitle: str) -> str:
   <div>
     <h1>{title}</h1>
     <div class="subtitle">{subtitle}</div>
-    <div class="project">Asistente Cognitivo NexaBank (ACN) — Proyecto de IA, Fase II</div>
+    <div class="project">Asistente Cognitivo NexaBank (ACN) — Proyecto de IA, {PHASE}</div>
   </div>
   <table>
     <tr><td><b>Materia:</b> Gestión de proyectos de inteligencia artificial</td></tr>
     <tr><td><b>Elaborado por:</b> Martin Limon</td></tr>
-    <tr><td><b>Fecha:</b> Noviembre 2026 · Versión 1.0</td></tr>
-    <tr><td><b>Repositorio:</b> https://github.com/marlim21/nexabank-acn-fase2</td></tr>
+    <tr><td><b>Fecha:</b> Noviembre 2026 · Versión 3.0</td></tr>
+    <tr><td><b>Repositorio:</b> {REPO}</td></tr>
   </table>
   <div class="note">NexaBank es una empresa ficticia creada con fines académicos. Los datos utilizados son sintéticos.</div>
 </section>
@@ -104,15 +115,16 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         for md_file, pdf_name, title, subtitle in DOCUMENTS:
-            html_path = DOCS / f".{pdf_name}.html"
+            html_path = DOCS / f".{Path(pdf_name).name}.html"
             html_path.write_text(build_html(md_file, title, subtitle), encoding="utf-8")
             page = browser.new_page()
             page.goto(html_path.as_uri())
             page.wait_for_selector("body[data-ready='1']", timeout=30_000)
+            (OUT / pdf_name).parent.mkdir(parents=True, exist_ok=True)
             page.pdf(
                 path=str(OUT / pdf_name), format="A4", print_background=True,
                 display_header_footer=True,
-                header_template='<div style="font-size:7pt;color:#5d6b7e;width:100%;padding:0 18mm;">Asistente Cognitivo NexaBank — Fase II</div>',
+                header_template='<div style="font-size:7pt;color:#5d6b7e;width:100%;padding:0 18mm;">Asistente Cognitivo NexaBank — Fase III</div>',
                 footer_template='<div style="font-size:7pt;color:#5d6b7e;width:100%;text-align:right;padding:0 18mm;">Página <span class="pageNumber"></span> de <span class="totalPages"></span></div>',
                 margin={"top": "22mm", "bottom": "20mm", "left": "18mm", "right": "18mm"},
             )
