@@ -1,0 +1,49 @@
+# Monitoreo programado de drift. Sin tráfico real (empresa ficticia), analiza un lote simulado;
+# en producción, el paso "Obtener lote" leería la muestra semanal enmascarada del data lake.
+name: Monitoreo de drift
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"   # lunes 08:00 hora de CDMX
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Escenario simulado
+        type: choice
+        options: [estable, ola_fraude]
+        default: ola_fraude
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Obtener lote (simulado)
+        run: python scripts/simulate_production_batch.py --scenario "${{ inputs.scenario || 'estable' }}" --seed ${{ github.run_number }} --out build/lote.csv
+      - name: Reporte de drift
+        id: report
+        run: |
+          set +e
+          python scripts/drift_report.py --current build/lote.csv --out build/drift --fail-on-drift
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reporte-drift
+          path: build/drift.*
+      - name: Abrir issue si hay drift
+        if: steps.report.outputs.exit == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create drift --color B60205 --description "Drift detectado por el monitoreo" 2>/dev/null || true
+          gh issue create --title "Drift detectado ($(date -u +%F), escenario ${{ inputs.scenario || 'estable' }})" \
+            --label drift --body-file build/drift.md
