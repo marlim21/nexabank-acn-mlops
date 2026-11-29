@@ -14,4 +14,4 @@ configMapGenerator:
       - ACN_CORS_ORIGINS=http://localhost:8001
 images:
   - name: ghcr.io/marlim21/nexabank-acn-mlops
-    newTag: 3.0.0
+    newTag: sha-2e0959b
