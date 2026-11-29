@@ -22,4 +22,4 @@ patches:
         value: 2
 images:
   - name: ghcr.io/marlim21/nexabank-acn-mlops
-    newTag: 3.0.0
+    newTag: sha-c058af1
