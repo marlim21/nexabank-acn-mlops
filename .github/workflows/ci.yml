@@ -126,13 +126,23 @@ jobs:
       - name: Logs del contenedor
         if: always()
         run: docker logs acn || true
-      - name: Publicar imagen en GHCR (solo main)
+      # INC-01: la imagen solo amd64 no corría en nodos arm64 (Apple Silicon / Graviton).
+      # Se publica una imagen multi-arquitectura y se verifica que el manifiesto incluya ambas.
+      - name: Preparar QEMU y Buildx (solo main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Publicar imagen multi-arquitectura en GHCR (solo main)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-          docker push $IMAGE:${{ steps.meta.outputs.tag }}
-          docker push $IMAGE:${{ steps.meta.outputs.version }}
-          echo "### Imagen publicada: \`$IMAGE:${{ steps.meta.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"
+          docker buildx build --platform linux/amd64,linux/arm64 --push \
+            --build-arg GIT_SHA=${GITHUB_SHA::7} --build-arg APP_VERSION=${{ steps.meta.outputs.version }} \
+            -t $IMAGE:${{ steps.meta.outputs.tag }} -t $IMAGE:${{ steps.meta.outputs.version }} .
+          docker buildx imagetools inspect $IMAGE:${{ steps.meta.outputs.tag }} | tee build-manifest.txt
+          grep -q "linux/arm64" build-manifest.txt && grep -q "linux/amd64" build-manifest.txt
+          echo "### Imagen publicada: \`$IMAGE:${{ steps.meta.outputs.tag }}\` (amd64 + arm64)" >> "$GITHUB_STEP_SUMMARY"
 
   deploy-staging:
     name: 4 · GitOps → staging

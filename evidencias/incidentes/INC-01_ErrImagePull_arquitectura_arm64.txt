@@ -1,0 +1,24 @@
+Sun Nov 29 16:43:51 UTC 2026
+$ kubectl -n argocd get applications
+NAME             SYNC STATUS   HEALTH STATUS
+acn-monitoring   Synced        Healthy
+acn-prod         Synced        Progressing
+acn-root         Synced        Healthy
+acn-staging      Synced        Progressing
+
+$ kubectl get pods -n acn-staging -n acn-prod
+NAME                   READY   STATUS         RESTARTS   AGE
+acn-77647857cc-2dmz8   0/1     ErrImagePull   0          48s
+NAME                   READY   STATUS             RESTARTS   AGE
+acn-6dc56fd656-8gtp8   0/1     ImagePullBackOff   0          48s
+acn-6dc56fd656-jbrgr   0/1     ImagePullBackOff   0          48s
+
+$ kubectl -n acn-staging describe pod (eventos)
+48s         Normal    Scheduled           pod/acn-77647857cc-2dmz8    Successfully assigned acn-staging/acn-77647857cc-2dmz8 to acn-control-plane
+48s         Normal    SuccessfulCreate    replicaset/acn-77647857cc   Created pod: acn-77647857cc-2dmz8
+48s         Normal    ScalingReplicaSet   deployment/acn              Scaled up replica set acn-77647857cc from 0 to 1
+33s         Normal    Pulling             pod/acn-77647857cc-2dmz8    Pulling image "ghcr.io/marlim21/nexabank-acn-mlops:sha-2e0959b"
+27s         Warning   Failed              pod/acn-77647857cc-2dmz8    Failed to pull image "ghcr.io/marlim21/nexabank-acn-mlops:sha-2e0959b": rpc error: code = NotFound desc = failed to pull and unpack image "ghcr.io/marlim21/nexabank-acn-mlops:sha-2e0959b": no match for platform in manifest: not found
+27s         Warning   Failed              pod/acn-77647857cc-2dmz8    Error: ErrImagePull
+12s         Normal    BackOff             pod/acn-77647857cc-2dmz8    Back-off pulling image "ghcr.io/marlim21/nexabank-acn-mlops:sha-2e0959b"
+12s         Warning   Failed              pod/acn-77647857cc-2dmz8    Error: ImagePullBackOff
