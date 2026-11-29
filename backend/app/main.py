@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
 from app.config import get_settings
-from app.observability import HTTP_LATENCY, HTTP_REQUESTS, MODEL_LOADED, render_metrics, request_id_var, set_build_info
+from app.observability import HTTP_LATENCY, HTTP_REQUESTS, MODEL_LOADED, init_series, render_metrics, request_id_var, set_build_info
 from app.schemas import HealthResponse
 from app.services.assistant import ACNAssistant, ModelLoadError
 
@@ -33,6 +33,7 @@ async def lifespan(app: FastAPI):
         app.state.assistant = ACNAssistant(settings)
         app.state.load_error = None
         set_build_info(settings, app.state.assistant.metadata)
+        init_series(app.state.assistant.classifier.classes, set(app.state.assistant.metadata.get("sensitive_intents", [])))
     except ModelLoadError as exc:
         logger.error("No se pudo cargar el modelo: %s", exc)
         app.state.assistant, app.state.load_error = None, str(exc)

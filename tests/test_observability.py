@@ -65,3 +65,10 @@ def test_encabezados_de_trazabilidad(client):
     r = client.post("/api/v1/classify", json={"texto": "Olvidé mi contraseña de la app"})
     assert r.headers["X-ACN-App-Version"] and r.headers["X-ACN-Model-Version"]
     assert r.headers["X-ACN-Model-Version"] == client.get("/api/v1/model/info").json()["version_modelo"]
+
+
+def test_series_inicializadas_en_cero(client):
+    """INC-02: todas las combinaciones conocidas existen desde el arranque (evita cocientes distorsionados)."""
+    text = client.get("/metrics").text
+    assert 'acn_predictions_total{endpoint="summarize",intent="consulta_saldo",sensitive="false"}' in text
+    assert 'acn_feedback_total{decision="rechazada"}' in text

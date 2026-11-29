@@ -1,3 +1,29 @@
+# Permisos de solo lectura para descubrir los pods del ACN (kubernetes_sd_configs).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: acn-prometheus
+rules:
+  - apiGroups: [""]
+    resources: [endpoints, services, pods]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: acn-prometheus
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: acn-prometheus}
+subjects:
+  - {kind: ServiceAccount, name: prometheus, namespace: monitoring}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -9,6 +35,7 @@ spec:
   template:
     metadata: {labels: {app: prometheus}}
     spec:
+      serviceAccountName: prometheus
       securityContext: {runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534}
       containers:
         - name: prometheus

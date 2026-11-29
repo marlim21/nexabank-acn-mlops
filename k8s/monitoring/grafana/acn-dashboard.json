@@ -148,7 +148,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "acn_build_info{env=~\"$env\"}",
+          "expr": "max by (env, app_version, model_version, data_version, git_sha) (acn_build_info{env=~\"$env\"})",
           "legendFormat": "",
           "format": "table",
           "instant": true
@@ -251,7 +251,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(acn_http_requests_total{status=~\"5..\",env=~\"$env\"}[5m])) / clamp_min(sum(rate(acn_http_requests_total{env=~\"$env\"}[5m])),1e-9)",
+          "expr": "(sum(rate(acn_http_requests_total{status=~\"5..\",env=~\"$env\"}[5m])) or vector(0)) / clamp_min(sum(rate(acn_http_requests_total{env=~\"$env\"}[5m])),1e-9)",
           "legendFormat": ""
         }
       ],
@@ -291,7 +291,7 @@
     {
       "type": "stat",
       "title": "% confianza baja (línea base 44 %)",
-      "description": "",
+      "description": "Acumulado desde el arranque de los pods",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -305,7 +305,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(acn_low_confidence_total{env=~\"$env\"}[1h])) / clamp_min(sum(increase(acn_predictions_total{env=~\"$env\"}[1h])),1e-9)",
+          "expr": "sum(acn_low_confidence_total{env=~\"$env\"}) / clamp_min(sum(acn_predictions_total{env=~\"$env\"}),1e-9)",
           "legendFormat": ""
         }
       ],
@@ -345,7 +345,7 @@
     {
       "type": "stat",
       "title": "% escalamientos (línea base 20 %)",
-      "description": "",
+      "description": "Acumulado desde el arranque de los pods",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -359,7 +359,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(acn_escalations_total{env=~\"$env\"}[1h])) / clamp_min(sum(increase(acn_predictions_total{env=~\"$env\"}[1h])),1e-9)",
+          "expr": "sum(acn_escalations_total{env=~\"$env\"}) / clamp_min(sum(acn_predictions_total{env=~\"$env\"}),1e-9)",
           "legendFormat": ""
         }
       ],
