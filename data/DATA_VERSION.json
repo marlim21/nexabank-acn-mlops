@@ -1,0 +1,53 @@
+{
+  "data_version": "8c3bdae2f381",
+  "data_sha256": "8c3bdae2f381a3eccd284961eb5d698c8de88d9493bf0deb5001ac3580ba1efe",
+  "files": {
+    "intents_train.csv": {
+      "sha256": "cd770db23d34995975b14d4c90ba883346d9f6186433766c6970e314e134e41c",
+      "bytes": 124702,
+      "rows": 1200,
+      "class_counts": {
+        "aclaracion_cargo": 120,
+        "actualizacion_datos": 120,
+        "banca_digital": 120,
+        "bloqueo_tarjeta": 120,
+        "consulta_saldo": 120,
+        "credito_prestamo": 120,
+        "posible_fraude": 120,
+        "queja_servicio": 120,
+        "tarjeta_credito": 120,
+        "transferencias": 120
+      }
+    },
+    "intents_test.csv": {
+      "sha256": "addb02016a365aba529ed94dc2e79afaab713f05010788edb1dc9154cb345cb3",
+      "bytes": 32331,
+      "rows": 300,
+      "class_counts": {
+        "aclaracion_cargo": 30,
+        "actualizacion_datos": 30,
+        "banca_digital": 30,
+        "bloqueo_tarjeta": 30,
+        "consulta_saldo": 30,
+        "credito_prestamo": 30,
+        "posible_fraude": 30,
+        "queja_servicio": 30,
+        "tarjeta_credito": 30,
+        "transferencias": 30
+      }
+    },
+    "knowledge_base/nexabank_kb.json": {
+      "sha256": "3893511281e34e0428ec75dddcc7fe22db9a94a4f1773d3ad5d476d9fcc6ce85",
+      "bytes": 23947
+    },
+    "retrieval_eval.json": {
+      "sha256": "4b50a5a12d032376b1107a15fb7f1cd33341e2f9093226220db36de3bef11a1e",
+      "bytes": 3013
+    },
+    "retrieval_eval_holdout.json": {
+      "sha256": "287dc2e33e37242b371a9dea53a78927d4df607ddf14a10e529e903887b7bab7",
+      "bytes": 2454
+    }
+  },
+  "nota": "Datos sintéticos (NexaBank es ficticia), regenerables con training/generate_dataset.py"
+}

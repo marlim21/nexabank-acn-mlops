@@ -1,0 +1,26 @@
+# Parámetros versionados del entrenamiento del clasificador de motivo (ACN).
+# Cualquier cambio aquí pasa por pull request: CI reentrena, registra en MLflow y aplica el quality gate.
+model:
+  name: acn-intent-classifier
+  version: "1.0.0"
+
+seed: 42
+
+data:
+  train: data/intents_train.csv
+  test: data/intents_test.csv
+  knowledge_base: data/knowledge_base/nexabank_kb.json
+  retrieval_eval: data/retrieval_eval.json
+  retrieval_eval_holdout: data/retrieval_eval_holdout.json
+
+training:
+  cv_folds: 5
+  # Rejilla de regularización (se elige por F1 macro con validación cruzada agrupada).
+  c_grid: [0.5, 2.0, 8.0, 32.0]
+
+confidence:
+  # Umbral de "confianza baja": menor umbral cuyas predicciones OOF alcanzan esta exactitud.
+  target_precision: 0.90
+  grid_start: 0.10
+  grid_stop: 0.90
+  grid_step: 0.05

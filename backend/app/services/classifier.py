@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 from app.services.preprocessing import normalize_text
 
@@ -54,7 +54,7 @@ class IntentClassifier:
 
     def predict(self, text: str, top_n: int = 3) -> IntentPrediction:
         probs = self.pipeline.predict_proba([text])[0]
-        ranked = sorted(zip(self.classes, probs), key=lambda kv: kv[1], reverse=True)
+        ranked = sorted(zip(self.classes, probs, strict=True), key=lambda kv: kv[1], reverse=True)
         intent, conf = ranked[0]
         return IntentPrediction(
             intent=intent,

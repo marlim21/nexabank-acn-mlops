@@ -1,42 +1,155 @@
-name: CI
+# Pipeline CI/CD del Asistente Cognitivo NexaBank (Fase III).
+#   PR  -> calidad de código + pruebas + validación de datos + entrenamiento + quality gate + imagen + integración
+#   main -> todo lo anterior + publicación en GHCR + actualización GitOps del ambiente staging (Argo CD sincroniza)
+name: CI-CD
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+    paths-ignore: ["docs/**", "**.md", "k8s/overlays/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  PYTHON_VERSION: "3.13"
 
 jobs:
-  test-and-container:
+  quality:
+    name: 1 · Lint, pruebas y validación de datos
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-
-      - name: Instalar dependencias
-        run: pip install -r requirements-dev.txt
-
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Validación de datos (esquema, nulos, duplicados, balance, fuga, manifiesto)
+        run: pytest tests/data -v
       - name: Pruebas unitarias, API, casos extremos y validación del modelo
-        run: pytest -v --cov=backend/app --cov-report=term-missing
+        run: pytest -v --ignore=tests/e2e --cov=backend/app --cov-report=term --junitxml=build/junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultados-pruebas
+          path: build/junit.xml
 
-      - name: Construir imagen Docker
-        run: docker build -t nexabank-acn:ci .
+  model:
+    name: 2 · Entrenamiento, MLflow y quality gate
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Verificar versión de datos
+        run: python training/data_manifest.py --check
+      - name: Entrenar candidato y registrar experimento en MLflow
+        env:
+          ACN_RUN_NAME: ci-${{ github.event_name }}-${{ github.run_number }}
+        run: python training/train.py --out build/candidate
+      - name: Obtener métricas del campeón (modelo vigente en main)
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:model/artifacts/metrics.json" 2>/dev/null; then
+            git show "$BASE:model/artifacts/metrics.json" > build/champion_metrics.json
+            echo "Campeón tomado de $BASE"
+          else
+            cp model/artifacts/metrics.json build/champion_metrics.json
+            echo "Sin base comparable: se usa el artefacto versionado"
+          fi
+      - name: Quality gate (mínimos + no regresión + reproducibilidad)
+        run: |
+          python scripts/quality_gate.py --candidate build/candidate/metrics.json \
+            --champion build/champion_metrics.json --committed model/artifacts/metrics.json \
+            --report build/quality_gate.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modelo-candidato-y-mlflow
+          path: |
+            build/candidate/
+            build/quality_gate.json
+            mlruns/
 
+  container:
+    name: 3 · Imagen Docker e integración
+    needs: model
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "version=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Construir imagen
+        run: |
+          docker build --build-arg GIT_SHA=${GITHUB_SHA::7} --build-arg APP_VERSION=${{ steps.meta.outputs.version }} \
+            -t $IMAGE:${{ steps.meta.outputs.tag }} -t $IMAGE:${{ steps.meta.outputs.version }} .
       - name: Ejecutar contenedor y esperar healthcheck
         run: |
-          docker run -d --name acn -p 8000:8000 nexabank-acn:ci
+          docker run -d --name acn -p 8000:8000 $IMAGE:${{ steps.meta.outputs.tag }}
           for i in $(seq 1 30); do
             [ "$(docker inspect --format '{{.State.Health.Status}}' acn)" = "healthy" ] && exit 0
             sleep 2
           done
           docker logs acn; exit 1
-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt
       - name: Pruebas de integración contra el contenedor
         run: ACN_BASE_URL=http://localhost:8000 pytest tests/test_integration.py -v
-
       - name: Logs del contenedor
         if: always()
         run: docker logs acn || true
+      - name: Publicar imagen en GHCR (solo main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push $IMAGE:${{ steps.meta.outputs.tag }}
+          docker push $IMAGE:${{ steps.meta.outputs.version }}
+          echo "### Imagen publicada: \`$IMAGE:${{ steps.meta.outputs.tag }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-staging:
+    name: 4 · GitOps → staging
+    needs: container
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Actualizar el tag de imagen de staging (Argo CD sincroniza el cambio)
+        run: |
+          TAG=${{ needs.container.outputs.tag }}
+          [ -f k8s/overlays/staging/kustomization.yaml ] || { echo "Aún no hay manifiestos GitOps"; exit 0; }
+          sed -i -E "s|(newTag: ).*|\1$TAG|" k8s/overlays/staging/kustomization.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add k8s/overlays/staging/kustomization.yaml
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git commit -m "deploy(staging): imagen $TAG [skip ci]"
+          git push
+          echo "### Staging actualizado a \`$TAG\`" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,22 @@
+# Quality gate del modelo: CI bloquea el merge si el candidato no cumple.
+# 1) Mínimos absolutos (criterios de aceptación de negocio y de la Fase II).
+# 2) No regresión frente al campeón (modelo vigente en la rama main), con tolerancia.
+absolute_minimums:
+  classifier.test.accuracy: 0.75
+  classifier.test.f1_macro: 0.74
+  # Fraude y quejas deben escalarse: es la métrica de riesgo más importante (Fase I).
+  classifier.test.sensitive_recall: 0.85
+  retriever.with_classifier_hint.recall_at_3: 0.90
+
+non_regression:
+  tolerance: 0.01
+  metrics:
+    - classifier.test.accuracy
+    - classifier.test.f1_macro
+    - classifier.test.sensitive_recall
+    - retriever.with_classifier_hint.recall_at_3
+    - retriever.holdout_with_classifier_hint.recall_at_3
+
+# Reproducibilidad: el modelo versionado en el repo debe poder regenerarse con el mismo código y datos.
+reproducibility:
+  tolerance: 0.0001
