@@ -29,3 +29,35 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+  # --- Monitoreo local (opcional): docker compose --profile monitoring up -d ---
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: acn-prometheus
+    profiles: ["monitoring"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./k8s/monitoring/prometheus-compose.yml:/etc/prometheus/prometheus.yml:ro
+      - ./k8s/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    container_name: acn-grafana
+    profiles: ["monitoring"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/acn-dashboard.json
+    volumes:
+      - ./k8s/monitoring/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - ./k8s/monitoring/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./k8s/monitoring/grafana/acn-dashboard.json:/var/lib/grafana/dashboards/acn-dashboard.json:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

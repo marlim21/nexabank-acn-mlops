@@ -18,13 +18,15 @@
     "posible_fraude",
     "queja_servicio"
   ],
-  "trained_at": "2026-11-01T19:16:35+00:00",
+  "trained_at": "2026-11-29T15:47:31+00:00",
   "train_size": 1200,
   "test_size": 300,
   "seed": 42,
   "sklearn_version": "1.9.1",
   "python_version": "3.13.16",
-  "classifier_sha256": "c157f5568ccff78904cfa0ef762707153bf6fe12f891f5e8f82d3ee3ad4dca56",
+  "classifier_sha256": "56d53183a4807fafaea9de8fecaefe3a6c214867d5f9a0fa782f58fc4fda882d",
   "confidence_threshold": 0.3,
+  "data_version": "8c3bdae2f381",
+  "git_commit": "52ae9db195fac9528a5f320c40107f4eb7645a03",
   "data_note": "Datos sintéticos generados por training/generate_dataset.py (NexaBank es ficticia)."
 }
