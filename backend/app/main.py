@@ -67,6 +67,11 @@ async def guard_and_log(request: Request, call_next):
         request_id_var.reset(token)
     elapsed = time.perf_counter() - start
     response.headers["X-Request-ID"] = request_id
+    # Trazabilidad: cada respuesta indica qué versión de la app y del modelo la produjo.
+    response.headers["X-ACN-App-Version"] = settings.app_version
+    assistant = getattr(request.app.state, "assistant", None)
+    if assistant is not None:
+        response.headers["X-ACN-Model-Version"] = str(assistant.metadata.get("model_version"))
     # Etiqueta = plantilla de ruta (no la URL cruda) para acotar la cardinalidad de las métricas.
     route = getattr(request.scope.get("route"), "path", "no_encontrada")
     if route != "/metrics":
