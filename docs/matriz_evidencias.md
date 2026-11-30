@@ -54,7 +54,7 @@
 | Deck de 11 diapositivas con notas del presentador | `scripts/build_deck.py` → .pptx | `04_Presentacion/Presentacion_ACN_Fase_III.pptx` | ✅ |
 | Guion con tiempos (10 min) | `docs/presentacion_guion.md` → PDF | `04_Presentacion/Guion_Presentacion.pdf` | ✅ |
 | Simulación de entrevista (23 preguntas y respuestas) | `docs/entrevista.md` → PDF | `05_Simulacion_Entrevista/Simulacion_Entrevista.pdf` | ✅ |
-| **Grabación de la presentación y de la simulación** | El autor graba (Zoom/OBS) la exposición y responde al menos 8 preguntas | `05_Simulacion_Entrevista/enlace_grabacion.txt` | 🟡 |
+| **Video de la simulación de entrevista (8:57, 15 escenas)** | Guion del autor (`docs/entrevista.md`) producido con avatares en Synthesia; incluye el aviso de datos sintéticos | `05_Simulacion_Entrevista/Simulacion_Entrevista_ACN.mp4` | ✅ |
 | Registro de práctica de la entrevista | Tabla al final de `entrevista.md` | Dentro del PDF | 🟡 |
 
 ## Trazabilidad de decisiones (cronología)
@@ -87,4 +87,3 @@ Abrir https://localhost:8443 (aceptar el certificado autofirmado), entrar con el
 2. El árbol de `acn-prod`.
 3. *History and rollback* de `acn-prod`.
 
-**Grabación:** 8 a 12 minutos con el guion de `docs/presentacion_guion.md`, seguidos de al menos 8 preguntas de `docs/entrevista.md`. Pegar el enlace en `05_Simulacion_Entrevista/enlace_grabacion.txt`.
